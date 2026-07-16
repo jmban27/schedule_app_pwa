@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>나만의 학습 관리 허브</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- iOS 홈 화면 아이콘 / 전체화면 설정 -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="학습허브" />
+
+  <!-- 파비콘 -->
+  <link rel="icon" href="icons/favicon-32.png" />
+  <meta name="theme-color" content="#1a2b4c" />
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #app-frame {
+      position: fixed;
+      top: env(safe-area-inset-top);
+      left: 0;
+      width: 100%;
+      height: calc(100% - env(safe-area-inset-top));
+      border: none;
+    }
+    #offline-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: #b91c1c;
+      color: white;
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 14px;
+      padding-top: calc(8px + env(safe-area-inset-top));
+    }
+    body.offline #offline-banner {
+      display: block;
+    }
+    body.offline #app-frame {
+      top: calc(40px + env(safe-area-inset-top));
+      height: calc(100% - 40px - env(safe-area-inset-top));
+    }
+  </style>
+</head>
+<body>
+  <div id="offline-banner">⚠️ 인터넷 연결이 끊겼습니다. 연결을 확인해 주세요.</div>
+  <iframe id="app-frame" title="학습 관리 허브" allow="clipboard-write"></iframe>
+
+  <script src="config.js"></script>
+  <script>
+    document.getElementById("app-frame").src = CONFIG.iframeUrl;
+    document.title = CONFIG.appName;
+
+    function updateOnlineStatus() {
+      document.body.classList.toggle("offline", !navigator.onLine);
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
